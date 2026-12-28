@@ -1,0 +1,10 @@
+import {
+  "local/walltrace" @wall,
+  "moonbitlang/core/json",
+}
+
+pkgtype(kind: "foreign_library")
+
+options(
+  link: { "js": { "format": "cjs" } },
+)
