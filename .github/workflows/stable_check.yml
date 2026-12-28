@@ -1,0 +1,25 @@
+name: check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
+      - name: Check source and compile both targets
+        run: |
+          moon version --all
+          moon check --deny-warn
+          moon build --target wasm-gc
+          moon build --target js --release
+      - name: Verify kernel, bridge and offline demo
+        run: |
+          moon test --target wasm-gc
+          moon test --target js
+          node demo/check.cjs
+          node demo/build.cjs
+          test -s _build/Walltrace.html
