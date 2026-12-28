@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Walltrace · 配屏校验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f7;color:#172a31;font:15px/1.58 system-ui,"Microsoft Yahei",sans-serif}
+main{max-width:1070px;padding:28px 30px 22px;margin:auto}header,.bar,.title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid #cdd5d7;padding:0 0 18px}strong{font-size:21px;letter-spacing:-.6px}.mark{background:#184f48;box-shadow:11px 0 #56bba1,0 11px #56bba1,11px 11px #184f48;display:inline-block;width:9px;height:9px;vertical-align:top;margin:7px 18px 0 0}
+span,small,.muted{color:#567078;font-size:13px}h1{font-size:clamp(24px,4vw,34px);line-height:1.2;margin:24px 0 6px;letter-spacing:-.8px}p{margin:0 0 14px}button,input{font:inherit;border:1px solid #cad5d8;border-radius:7px;padding:7px 13px;background:white;color:inherit}
+button{cursor:pointer;font-size:14px}button:hover{border-color:#08705d}button[aria-pressed=true],#save{background:#184f48;border-color:#184f48;color:white}button:focus-visible,input:focus{outline:3px solid #49b99b70}nav{display:flex;gap:7px;flex-wrap:wrap;margin:17px 0}
+section{background:#fff;border-radius:16px;padding:18px 22px;border:1px solid #dce3e6;margin:14px 0}h2{font-size:17px;margin:0}.screen{padding:17px 20px;background:#13262c;color:#f7fafb;border:0}svg{width:100%;display:block;max-height:258px;overflow:visible}.screen small{color:#b7cace}
+.key{font-size:12px;color:#cddede}.key:before{display:inline-block;content:"";width:9px;height:9px;border-radius:2px;background:var(--k);margin:0 6px 0 13px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:13px 0 0}.metrics div{padding:0 15px;border-left:1px solid #3b5055}.metrics div:first-child{border:0;padding-left:0}.metrics b{display:block;font:600 25px/1.4 Consolas,monospace;color:#7de5c1}.metrics b.bad{color:#ffba92}
+#note{margin-top:16px;padding:13px 16px;border-radius:9px;background:#21393f;font-size:14px;min-height:47px}input{width:100%;min-width:63px;text-align:right;font:15px Consolas,monospace;padding:7px 9px}
+table{border-collapse:collapse;width:100%;table-layout:fixed;min-width:570px}td,th{padding:4px 5px}th{font-weight:400;text-align:right;font-size:12px;color:#526b73}th:first-child,td:first-child{width:80px;text-align:left;font-weight:600}td:last-child{width:96px}.scroller{overflow:auto;margin-top:8px}.help{font-size:12px;margin:12px 0 0;color:#536c74}
+#state{font-size:13px;background:#375158;padding:5px 10px;border-radius:6px;color:white}footer{color:#63757c;font-size:12px}#save:disabled{opacity:.45;cursor:default}label{font-size:14px}select{padding:5px;border:1px solid #49666f;border-radius:6px;color:white;background:#21393f}
+@media(max-width:610px){main{padding:15px}section,.screen{padding:14px}.metrics{grid-template-columns:1fr 1fr}.metrics div{border:0;padding-left:0}.key{font-size:11px}.key:first-child:before{margin-left:0}.metrics b{font-size:21px}nav button{font-size:13px;padding:6px 9px}.title span{font-size:12px}}
+</style>
+<main><header><strong><i class="mark"></i>Walltrace</strong><span>MoonBit　/　离线验证版</span></header>
+<h1>大屏像素映射检查</h1><p class="muted">1920 × 1080 画布，四块屏按 1∶1 拼接。切换案例或修改下方的坐标，检查画面能否完整还原。</p>
+<nav id="cases"></nav>
+<section class="screen"><div class="bar"><label><select id="view" aria-label="显示坐标系"><option value="wall">输出屏幕</option><option value="source">取样画布</option></select></label>
+<div><span class="key" style="--k:#fc7771">重复</span><span class="key" style="--k:#f7c651">缺口</span><span class="key" style="--k:#bfa8ff">取样偏移</span></div><span id="state"></span></div>
+<svg id="screen" viewBox="-26 -40 1972 1160" role="img" aria-label="各块屏的位置和异常区域"></svg>
+<div id="counts" class="metrics"></div><div role="status" id="note"></div></section>
+<section><div class="title"><h2>接收卡坐标</h2><div><button id="reset">恢复正常</button> <button id="save">导出 JSON</button></div></div>
+<div class="scroller"><table><thead><tr><th>屏块</th><th>取样 X</th><th>取样 Y</th><th>输出 X</th><th>输出 Y</th><th>宽度</th><th>高度</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="help">左上角为 (0, 0)，坐标单位为像素。图中极窄的异常区域用加粗线标注，统计值按实际像素计算。报告中 0、1、2、3 分别代表 A、B、C、D。</p></section>
+<footer>仅校验输入的映射表。镜像、旋转、缩放、刻意留白及线缆实测不在本例范围内。所有计算在本机完成。</footer></main>
+<script>const engine={};(function(exports){
+/*MOON*/
+})(engine);
+const $=id=>document.getElementById(id), base=[[0,0,0,0,960,540],[960,0,960,0,960,540],[0,540,0,540,960,540],[960,540,960,540,960,540]],labels='ABCD',ns="http://www.w3.org/2000/svg";
+const presets=[['正常拼接',t=>{}],['错开 1 像素',t=>{t[1][2]--;t[3][2]--}],['左右屏对调',t=>{t[0][0]=960;t[1][0]=0}],['三屏重叠',t=>{t[1][2]=480;t[2][3]=270}],['画面越界',t=>t[3][2]+=125],['重复取样',t=>{t[1][0]=0}]];
+let output;
+function shape(kind,attrs,txt){
+ let n=document.createElementNS(ns,kind);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(txt)n.textContent=txt;$('screen').append(n)
+}
+function run(){
+ let rows=Array.from($('rows').rows,r=>Array.from(r.querySelectorAll('input'),i=>i.valueAsNumber));
+ let raw=[1920,1080,rows],r=JSON.parse(engine.probe(JSON.stringify(raw)));
+ $('screen').replaceChildren();$('counts').replaceChildren();$('save').disabled=!r;output=null;
+ if(!r){$('state').textContent='数据无效';$('note').textContent='请填入整数，宽高必须在 1 到 1,000,000 之间，坐标绝对值不得超过 1,000,000。';return}
+ output={input:raw,report:r};let v=$('view').value,q=r[v], sh=r.shifted, a=v==='source'?0:2;
+ const hasErrors=sh.length||[r.wall,r.source].some(c=>+c.missing||+c.multiple||c.outside.length);
+ $('state').textContent=hasErrors?'需要核对':'一一对应';
+ shape('rect',{x:0,y:0,width:1920,height:1080,fill:'#294249',stroke:'#7c979a','stroke-width':4});
+ const names=ids=>ids.map(i=>labels[i]).join('、');
+ let texts=[];
+ rows.forEach((p,i)=>{
+   let x=Math.max(0,p[a]),y=Math.max(0,p[a+1]),w=Math.min(1920,p[a]+p[4])-x,h=Math.min(1080,p[a+1]+p[5])-y;
+   if(w<=0||h<=0)return;
+   let m=sh.find(s=>s.tile===i);
+   shape('rect',{x,y,width:w,height:h,fill:m?'#56487a':'#216456',stroke:'#14272d','stroke-width':7});
+   if(w>340&&h>105)texts.push([x+w/2,y+h/2,labels[i]+'   ('+p[a]+', '+p[a+1]+')'])
+ });
+ for(const z of q.regions){
+   const col=z.owners.length?'#fc7771':'#f7c651';
+   shape('rect',{x:z.x,y:z.y,width:z.w,height:z.h,fill:col,'fill-opacity':.75,stroke:col,'stroke-width':Math.min(z.w,z.h)<12?12:3})
+ }
+ texts.forEach(([x,y,s])=>shape('text',{x,y:y+24,fill:'white','font-size':65,'text-anchor':'middle',style:'paint-order:stroke;stroke:#152c30;stroke-width:7;font-family:Consolas,monospace'},s));
+ for(let [k,val] of [['未覆盖像素',q.missing],['重复覆盖像素',q.multiple],['越界屏块',q.outside.length],['取样偏移屏块',sh.length]]){
+   let d=document.createElement('div'),title=document.createElement('small'),b=document.createElement('b');title.textContent=k;b.textContent=Number(val).toLocaleString('en-US');if(+val)b.className='bad';d.append(title,b);$('counts').append(d);
+ }
+ let notes=[];
+ if(q.outside.length)notes.push(names(q.outside)+' 超出边界。');
+ for(let z of q.regions.slice(0,3))notes.push('('+z.x+', '+z.y+') 起的 '+z.w+' × '+z.h+' 区域'+(z.owners.length?'被 '+names(z.owners)+' 重复覆盖':'没有覆盖')+'。');
+ const sign=n=>n>0?'+'+n:n;
+ if(sh.length)notes.push('取样相对输出偏移'+sh.map(o=>' '+labels[o.tile]+' ('+sign(o.dx)+', '+sign(o.dy)+')').join('，')+'。');
+ let other=v==='wall'?r.source:r.wall;
+ if(!q.regions.length&&other.regions.length)notes.push('请切换到'+(v==='wall'?'取样画布':'输出屏幕')+'查看缺口或重叠。');
+ if(sh.length&&!q.regions.length&&!other.regions.length)notes.unshift('两侧都完整覆盖，但取样位置与输出位置不一致。');
+ $('note').textContent=notes.join(' ')||'2,073,600 个像素全部恰好覆盖一次，四块屏的取样位置和输出位置一致。';
+}
+function activate(idx){[...$('cases').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===idx)))}
+function select(idx){
+ const copy=base.map(a=>a.slice());presets[idx][1](copy);activate(idx);$('view').value=idx===5?'source':'wall';$('rows').replaceChildren();
+ copy.forEach((p,i)=>{let tr=$('rows').insertRow();tr.insertCell().textContent='屏 '+labels[i];p.forEach((n,j)=>{let input=document.createElement('input');input.type='number';input.step='1';input.setAttribute('aria-label',labels[i]+' '+['取样 X','取样 Y','输出 X','输出 Y','宽度','高度'][j]);input.value=n;tr.insertCell().append(input)})});run()
+}
+presets.forEach(([s],i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>select(i);$('cases').append(b)});
+$('reset').onclick=()=>select(0);$('view').onchange=run;$('rows').oninput=()=>{activate(-1);run()};
+$('save').onclick=()=>{if(!output)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(output,null,2)],{type:'application/json'}));a.download='walltrace.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};
+select(1);</script></html>
