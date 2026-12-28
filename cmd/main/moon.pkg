@@ -1,0 +1,5 @@
+import {
+  "local/walltrace" @wall,
+}
+
+pkgtype(kind: "executable")

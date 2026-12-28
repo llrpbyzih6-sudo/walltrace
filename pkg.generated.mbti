@@ -9,6 +9,8 @@ import {
 // Values
 pub fn audit(Int32, Int32, Array[Rect], limit? : Int32) -> Coverage raise InvalidMap
 
+pub fn inspect_wall(Int32, Int32, Array[Tile]) -> Inspection raise InvalidMap
+
 // Errors
 #derive(@debug.Debug)
 pub suberror InvalidMap {
@@ -26,6 +28,20 @@ pub struct Coverage {
   truncated : Bool
 }
 
+#derive(@debug.Debug, @json.ToJson)
+pub struct Inspection {
+  source : Coverage
+  wall : Coverage
+  shifted : Array[Offset]
+}
+
+#derive(@debug.Debug, @json.ToJson)
+pub struct Offset {
+  tile : Int32
+  dx : Int32
+  dy : Int32
+}
+
 #derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Rect {
   x : Int32
@@ -41,6 +57,12 @@ pub struct Region {
   w : Int32
   h : Int32
   owners : Array[Int32]
+}
+
+pub(all) struct Tile {
+  source_x : Int32
+  source_y : Int32
+  output : Rect
 }
 
 // Type aliases
