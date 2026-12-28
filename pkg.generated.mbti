@@ -1,0 +1,48 @@
+// Generated file, DON'T EDIT IT
+package "local/walltrace"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn audit(Int32, Int32, Array[Rect], limit? : Int32) -> Coverage raise InvalidMap
+
+// Errors
+#derive(@debug.Debug)
+pub suberror InvalidMap {
+  InvalidMap(String)
+}
+
+// Types and methods
+#derive(@debug.Debug, @json.ToJson)
+pub struct Coverage {
+  missing : Int64
+  single : Int64
+  multiple : Int64
+  outside : Array[Int32]
+  regions : Array[Region]
+  truncated : Bool
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Rect {
+  x : Int32
+  y : Int32
+  w : Int32
+  h : Int32
+}
+
+#derive(@debug.Debug, @json.ToJson)
+pub struct Region {
+  x : Int32
+  y : Int32
+  w : Int32
+  h : Int32
+  owners : Array[Int32]
+}
+
+// Type aliases
+
+// Traits
