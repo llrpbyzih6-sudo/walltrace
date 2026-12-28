@@ -1,5 +1,5 @@
 import {
-  "local/walltrace" @wall,
+  "llrpbyzih6-sudo/walltrace" @wall,
 }
 
 pkgtype(kind: "executable")

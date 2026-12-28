@@ -1,5 +1,5 @@
 // Generated file, DON'T EDIT IT
-package "local/walltrace/bridge"
+package "llrpbyzih6-sudo/walltrace/bridge"
 
 // Values
 pub fn probe(String) -> String
